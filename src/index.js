@@ -31,7 +31,11 @@ app.use(authMiddleware); // atividade 9: descobre quem está logado (req.context
 app.use(protectRoutes); // fora das rotas públicas, exige login
 
 // ---------- rotas ----------
-app.get("/", (req, res) => res.status(200).send({ status: "success", message: "API de Caronas Universitárias no ar 🚗", front: "/app" }));
+app.get("/", (req, res) => {
+  // Navegador (Accept: text/html) vai para o front; Postman e outros clientes recebem o JSON
+  if (req.headers.accept?.includes("text/html")) return res.redirect("/app");
+  return res.status(200).send({ status: "success", message: "API de Caronas Universitárias no ar 🚗", front: "/app" });
+});
 
 // Rota de Healthcheck: monitora saúde da aplicação e integridade da conexão com o banco
 app.get("/health", async (req, res) => {
