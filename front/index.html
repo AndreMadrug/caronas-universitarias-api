@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caronas Universitárias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="/app/style.css" />
+</head>
+<body>
+  <!-- Front-end simples que consome a nossa própria API (mesmo endereço, então não precisa de CORS) -->
+  <header class="topo">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">🚗</span>
+      <div>
+        <strong>Caronas Universitárias</strong>
+        <small>API em Express + PostgreSQL (Neon)</small>
+      </div>
+    </div>
+    <div id="usuario-logado" class="usuario" hidden>
+      <span id="nome-usuario"></span>
+      <span id="papel-usuario" class="selo"></span>
+      <button id="botao-sair" class="botao fantasma">Sair</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="conteudo">
+      <!-- ===== TELA DE ENTRADA (login e cadastro) ===== -->
+      <div id="tela-entrada" class="cartao entrada">
+        <div class="abas" role="tablist">
+          <button class="aba ativa" data-aba-entrada="login">Entrar</button>
+          <button class="aba" data-aba-entrada="cadastro">Criar conta</button>
+        </div>
+
+        <form id="form-login" class="formulario">
+          <label>E-mail <input name="email" type="email" required placeholder="voce@unicap.br" /></label>
+          <label>Senha <input name="senha" type="password" required placeholder="••••••••" /></label>
+          <button class="botao" type="submit">Entrar</button>
+          <p class="dica">Contas de teste (dados do seed):</p>
+          <div class="atalhos">
+            <button type="button" class="chip" data-demo="ivanise@unicap.br|senha12345">Ivanise · motorista</button>
+            <button type="button" class="chip" data-demo="maria@unicap.br|senha12345">Maria · passageira</button>
+            <button type="button" class="chip" data-demo="joao@unicap.br|senha12345">João · motorista</button>
+            <button type="button" class="chip" data-demo="admin@caronas.com|admin12345">Admin</button>
+          </div>
+        </form>
+
+        <form id="form-cadastro" class="formulario" hidden>
+          <label>Nome <input name="nome" required /></label>
+          <label>E-mail <input name="email" type="email" required /></label>
+          <label>Senha (7 a 42 caracteres) <input name="senha" type="password" required minlength="7" maxlength="42" /></label>
+          <label>Curso <input name="curso" placeholder="opcional" /></label>
+          <button class="botao" type="submit">Criar conta</button>
+        </form>
+      </div>
+
+      <!-- ===== ÁREA LOGADA ===== -->
+      <div id="tela-app" hidden>
+        <nav class="abas abas-app" role="tablist">
+          <button class="aba ativa" data-aba="caronas">Caronas</button>
+          <button class="aba" data-aba="oferecer">Oferecer carona</button>
+          <button class="aba" data-aba="veiculos">Meus veículos</button>
+        </nav>
+
+        <!-- Lista de caronas -->
+        <div data-painel="caronas">
+          <form id="form-filtro" class="filtro cartao">
+            <label>Origem <input name="origem" placeholder="ex.: Boa Viagem" /></label>
+            <label>Destino <input name="destino" placeholder="ex.: UNICAP" /></label>
+            <button class="botao" type="submit">Buscar</button>
+            <button class="botao fantasma" type="button" id="limpar-filtro">Limpar</button>
+          </form>
+          <div id="lista-caronas" class="grade"></div>
+        </div>
+
+        <!-- Oferecer carona -->
+        <div data-painel="oferecer" hidden>
+          <form id="form-carona" class="formulario cartao">
+            <h2>Oferecer uma carona</h2>
+            <label>Veículo <select name="veiculoId" id="select-veiculo" required></select></label>
+            <div class="linha">
+              <label>Origem <input name="origem" required /></label>
+              <label>Destino <input name="destino" required /></label>
+            </div>
+            <div class="linha">
+              <label>Data e hora <input name="dataHora" type="datetime-local" required /></label>
+              <label>Vagas <input name="vagas" type="number" min="1" max="8" value="2" required /></label>
+              <label>Valor (R$) <input name="valor" type="number" min="0" step="0.5" value="0" /></label>
+            </div>
+            <label>Observação <input name="observacao" placeholder="ponto de encontro, etc." /></label>
+            <button class="botao" type="submit">Publicar carona</button>
+          </form>
+        </div>
+
+        <!-- Meus veículos -->
+        <div data-painel="veiculos" hidden>
+          <form id="form-veiculo" class="formulario cartao">
+            <h2>Cadastrar veículo</h2>
+            <div class="linha">
+              <label>Modelo <input name="modelo" required /></label>
+              <label>Cor <input name="cor" /></label>
+            </div>
+            <div class="linha">
+              <label>Placa <input name="placa" required placeholder="ABC1D23" /></label>
+              <label>Lugares <input name="lugares" type="number" min="1" max="8" value="4" required /></label>
+            </div>
+            <button class="botao" type="submit">Cadastrar</button>
+          </form>
+          <div id="lista-veiculos" class="grade"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PAINEL DA API: mostra cada requisição e o código HTTP ===== -->
+    <aside class="painel-api cartao">
+      <div class="painel-titulo">
+        <strong>Painel da API</strong>
+        <button id="limpar-log" class="link">limpar</button>
+      </div>
+      <p class="dica">Cada ação na tela vira uma requisição. Aqui aparecem o método, a rota e o código de resposta.</p>
+      <ol id="log-api" class="log"></ol>
+    </aside>
+  </main>
+
+  <!-- Detalhe da carona (reservas e avaliações = URLs compostas) -->
+  <dialog id="detalhe-carona" class="modal">
+    <div id="conteudo-detalhe"></div>
+  </dialog>
+
+  <div id="aviso" class="aviso" role="status" hidden></div>
+
+  <script type="module" src="/app/app.js"></script>
+</body>
+</html>

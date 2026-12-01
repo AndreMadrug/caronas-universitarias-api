@@ -51,6 +51,19 @@ Todas exigem login (`Authorization: Bearer <token>`), exceto as marcadas como p�
 | GET, POST | `/caronas/:caronaId/avaliacoes` | **Relacionamento 2** (URL composta) |
 | GET, PUT, DELETE | `/caronas/:caronaId/avaliacoes/:avaliacaoId` | Alterar/apagar: só o autor ou ADMIN |
 
+## Front-end (demonstração)
+
+A própria API serve uma tela simples em **`/app`**: https://caronas-universitarias.vercel.app/app
+Como a tela e a API ficam no mesmo endereço, o navegador não precisa de liberação de CORS.
+
+- Login, cadastro e logout; busca de caronas com filtro de origem e destino
+- Detalhe da carona com as URLs compostas (reservas e avaliações), reservar, cancelar e avaliar
+- Cadastro de veículos e oferta de caronas
+- **Painel da API** ao lado: mostra cada requisição (método, rota e código HTTP), inclusive os 403 e 409
+
+Os arquivos ficam na pasta `front/`. Depois de alterar algum deles, rode `npm run front`
+(gera `src/front/arquivos.js`, que vai junto no deploy da Vercel).
+
 ## Segurança
 
 Helmet, CORS por lista de origens, limite de 100 pedidos / 15 min por IP (5 tentativas de login / 15 min),
