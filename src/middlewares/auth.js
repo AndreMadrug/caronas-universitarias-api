@@ -19,6 +19,10 @@ const ROTAS_PUBLICAS = [
   { method: "POST", path: "/session" }, // login
   { method: "POST", path: "/session/refresh" }, // renovar sessão
   { method: "DELETE", path: "/session" }, // logout
+  // front-end (as telas são públicas; os dados continuam exigindo login)
+  { method: "GET", path: "/app" },
+  { method: "GET", path: "/app/style.css" },
+  { method: "GET", path: "/app/app.js" },
 ];
 
 const ehRotaPublica = (req) => {

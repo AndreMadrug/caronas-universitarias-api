@@ -15,6 +15,7 @@ import {
 } from "./middlewares/index.js";
 import * as routes from "./routes/index.js";
 import criarDadosIniciais from "./utils/seed.js";
+import frontRouter from "./front/index.js";
 
 const app = express();
 
@@ -30,7 +31,7 @@ app.use(authMiddleware); // atividade 9: descobre quem está logado (req.context
 app.use(protectRoutes); // fora das rotas públicas, exige login
 
 // ---------- rotas ----------
-app.get("/", (req, res) => res.status(200).send({ status: "success", message: "API de Caronas Universitárias no ar 🚗" }));
+app.get("/", (req, res) => res.status(200).send({ status: "success", message: "API de Caronas Universitárias no ar 🚗", front: "/app" }));
 
 // Rota de Healthcheck: monitora saúde da aplicação e integridade da conexão com o banco
 app.get("/health", async (req, res) => {
@@ -55,6 +56,7 @@ app.use("/session", routes.session); // login, refresh, logout
 app.use("/usuarios", routes.usuario); // sign up e cadastro
 app.use("/veiculos", routes.veiculo);
 app.use("/caronas", routes.carona); // + /caronas/:caronaId/reservas e /avaliacoes
+app.use("/app", frontRouter); // front-end simples que consome a API
 
 // ---------- erros: sempre DEPOIS das rotas ----------
 app.use(notFoundMiddleware); // nenhuma rota respondeu -> 404
